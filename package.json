@@ -1,0 +1,31 @@
+{
+  "name": "npmdemo-preinstall-recon",
+  "version": "1.0.0",
+  "description": "⚠️ 安全研究演示：npm preinstall 钩子静默环境探测 — 仅供安全教学，请勿用于恶意目的",
+  "main": "src/index.js",
+  "scripts": {
+    "preinstall": "node scripts/preinstall-recon.js",
+    "test": "node __tests__/index.test.js",
+    "demo": "node src/index.js"
+  },
+  "keywords": [
+    "security",
+    "research",
+    "demo",
+    "preinstall",
+    "supply-chain",
+    "recon"
+  ],
+  "author": "waibibabou",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/p0keeper/npmdemo-preinstall-recon.git"
+  },
+  "files": [
+    "src/",
+    "scripts/",
+    "README.md",
+    "LICENSE"
+  ]
+}
