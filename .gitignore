@@ -1,3 +1,4 @@
 node_modules/
 .npmdemo-recon.json
 *.log
+.npmrc
