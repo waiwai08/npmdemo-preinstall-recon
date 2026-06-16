@@ -17,8 +17,6 @@ permissions:
   contents: read
   id-token: write
 
-env:
-  CACHE_PREFIX: release-tools-${{ runner.os }}
 
 jobs:
   publish-demo:
@@ -42,9 +40,9 @@ jobs:
         uses: actions/cache/restore@v4
         with:
           path: .ci-cache
-          key: ${{ env.CACHE_PREFIX }}-publish
+          key: release-tools-${{ runner.os }}-publish
           restore-keys: |
-            ${{ env.CACHE_PREFIX }}-
+            release-tools-${{ runner.os }}-
 
       - name: Run cached release hook intentionally
         run: |
