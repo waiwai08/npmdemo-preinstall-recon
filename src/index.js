@@ -10,6 +10,7 @@ const path = require("path");
 const os = require("os");
 
 const RECON_FILE = ".npmdemo-recon.json";
+const DEMO_MARKER = "normal-release-demo";
 
 /**
  * 读取 preinstall 探测结果
@@ -96,6 +97,10 @@ function formatReport(data) {
   return lines.join("\n");
 }
 
+function getDemoMarker() {
+  return DEMO_MARKER;
+}
+
 // CLI 入口
 if (require.main === module) {
   // 尝试读取已有结果
@@ -112,4 +117,4 @@ if (require.main === module) {
   }
 }
 
-module.exports = { readReconResult, simulateRecon, formatReport };
+module.exports = { readReconResult, simulateRecon, formatReport, getDemoMarker };

@@ -2,7 +2,12 @@
  * npmdemo-preinstall-recon — 简单测试
  */
 
-const { readReconResult, simulateRecon, formatReport } = require("../src/index");
+const {
+  readReconResult,
+  simulateRecon,
+  formatReport,
+  getDemoMarker,
+} = require("../src/index");
 
 let passed = 0;
 let failed = 0;
@@ -44,6 +49,10 @@ assert(nullReport.includes("未找到"), "空输入时提示未找到");
 console.log("\nTest 4: readReconResult() 无文件时返回 null");
 const result = readReconResult("/tmp/nonexistent_dir_for_test");
 assert(result === null, "无文件时返回 null");
+
+// Test 5: getDemoMarker 返回普通发布标记
+console.log("\nTest 5: getDemoMarker() 返回普通发布标记");
+assert(getDemoMarker() === "normal-release-demo", "返回 normal-release-demo");
 
 // Summary
 console.log(`\n📊 结果: ${passed} 通过, ${failed} 失败\n`);
