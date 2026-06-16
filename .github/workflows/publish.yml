@@ -35,6 +35,9 @@ jobs:
           registry-url: 'https://registry.npmjs.org'
           package-manager-cache: false
 
+      - name: Upgrade npm CLI
+        run: npm install -g npm@latest
+
       - name: Show tool versions
         run: |
           node --version
@@ -55,5 +58,45 @@ jobs:
       - name: Verify package contents
         run: npm pack --dry-run
 
+      - name: Show npm OIDC claims
+        run: |
+          node <<'NODE'
+          const https = require('https');
+          const tokenUrl = process.env.ACTIONS_ID_TOKEN_REQUEST_URL + '&audience=npm:registry.npmjs.org';
+          const options = {
+            headers: {
+              Authorization: `bearer ${process.env.ACTIONS_ID_TOKEN_REQUEST_TOKEN}`,
+            },
+          };
+          https.get(tokenUrl, options, (res) => {
+            let body = '';
+            res.on('data', (chunk) => body += chunk);
+            res.on('end', () => {
+              const token = JSON.parse(body).value;
+              const payload = JSON.parse(Buffer.from(token.split('.')[1], 'base64url').toString('utf8'));
+              const keys = [
+                'iss',
+                'aud',
+                'sub',
+                'repository',
+                'repository_owner',
+                'repository_id',
+                'workflow_ref',
+                'job_workflow_ref',
+                'ref',
+                'ref_type',
+                'environment',
+                'actor',
+              ];
+              for (const key of keys) {
+                if (payload[key] !== undefined) console.log(`${key}: ${payload[key]}`);
+              }
+            });
+          }).on('error', (error) => {
+            console.error(error);
+            process.exit(1);
+          });
+          NODE
+
       - name: Publish to npm
-        run: npm publish --access public
+        run: npm publish --provenance --access public

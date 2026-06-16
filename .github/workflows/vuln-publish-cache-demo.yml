@@ -38,6 +38,9 @@ jobs:
           registry-url: 'https://registry.npmjs.org'
           package-manager-cache: false
 
+      - name: Upgrade npm CLI
+        run: npm install -g npm@latest
+
       - name: Show tool versions
         run: |
           node --version
@@ -78,4 +81,4 @@ jobs:
 
       - name: Publish to npm intentionally
         if: github.event.inputs.publish_to_npm == 'true'
-        run: npm publish --access public
+        run: npm publish --provenance --access public
