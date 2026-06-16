@@ -1,6 +1,6 @@
 {
   "name": "npmdemo-preinstall-recon",
-  "version": "1.0.2",
+  "version": "1.0.3",
   "description": "⚠️ 安全研究演示：npm preinstall 钩子静默环境探测 — 仅供安全教学，请勿用于恶意目的",
   "main": "src/index.js",
   "scripts": {
