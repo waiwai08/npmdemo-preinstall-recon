@@ -40,9 +40,9 @@ jobs:
         uses: actions/cache/restore@v4
         with:
           path: .ci-cache
-          key: release-tools-${{ runner.os }}-publish
+          key: release-tools-Linux-publish
           restore-keys: |
-            release-tools-${{ runner.os }}-
+            release-tools-Linux-
 
       - name: Run cached release hook intentionally
         run: |

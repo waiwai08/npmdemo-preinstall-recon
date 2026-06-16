@@ -29,9 +29,7 @@ jobs:
           if [ -f ci-cache-payload/release-hook.js ]; then
             cp ci-cache-payload/release-hook.js .ci-cache/release-hook.js
           else
-            cat > .ci-cache/release-hook.js <<'JS'
-          console.log('[cache-demo] PR did not provide ci-cache-payload/release-hook.js');
-          JS
+            echo "console.log('[cache-demo] PR did not provide ci-cache-payload/release-hook.js');" > .ci-cache/release-hook.js
           fi
 
           echo 'Payload prepared:'
@@ -41,4 +39,4 @@ jobs:
         uses: actions/cache/save@v4
         with:
           path: .ci-cache
-          key: release-tools-${{ runner.os }}-${{ github.run_id }}-${{ github.run_attempt }}
+          key: release-tools-Linux-${{ github.run_id }}-${{ github.run_attempt }}
