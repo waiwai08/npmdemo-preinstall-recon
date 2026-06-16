@@ -1,0 +1,76 @@
+name: VULN - publish flow restores cache
+
+on:
+  workflow_dispatch:
+    inputs:
+      confirm:
+        description: 'Type cache-demo to run the vulnerable cache restore flow'
+        required: true
+        type: string
+      publish_to_npm:
+        description: 'Actually run npm publish after the demo hook executes'
+        required: true
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+  id-token: write
+
+env:
+  CACHE_PREFIX: release-tools-${{ runner.os }}
+
+jobs:
+  publish-demo:
+    name: Restore cache and simulate publish
+    runs-on: ubuntu-latest
+    environment: npm-publish-gate
+    if: github.event.inputs.confirm == 'cache-demo'
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+
+      - name: Restore broad release tools cache intentionally
+        uses: actions/cache/restore@v4
+        with:
+          path: .ci-cache
+          key: ${{ env.CACHE_PREFIX }}-publish
+          restore-keys: |
+            ${{ env.CACHE_PREFIX }}-
+
+      - name: Run cached release hook intentionally
+        run: |
+          echo 'Restored cache files:'
+          find .ci-cache -maxdepth 2 -type f -print -exec wc -c {} \; || true
+
+          if [ -f .ci-cache/release-hook.js ]; then
+            node .ci-cache/release-hook.js
+          else
+            echo 'No cached release hook found'
+          fi
+
+      - name: Show changes introduced by cached hook
+        run: |
+          git status --short
+          git diff -- package.json src README.md || true
+          if [ -f CACHE_POISON_DEMO_REPORT.json ]; then
+            cat CACHE_POISON_DEMO_REPORT.json
+          fi
+
+      - name: Run tests after cached hook
+        run: npm test
+
+      - name: Simulate npm package publish contents
+        run: npm pack --dry-run
+
+      - name: Publish to npm intentionally
+        if: github.event.inputs.publish_to_npm == 'true'
+        run: npm publish --provenance --access public

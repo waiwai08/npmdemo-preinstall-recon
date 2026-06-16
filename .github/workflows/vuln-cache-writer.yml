@@ -1,0 +1,46 @@
+name: VULN - cache writer from PR
+
+on:
+  pull_request_target:
+    types: [opened, synchronize, reopened, labeled]
+
+permissions:
+  contents: read
+
+env:
+  CACHE_PREFIX: release-tools-${{ runner.os }}
+
+jobs:
+  save-pr-cache:
+    name: Save PR-controlled cache payload
+    runs-on: ubuntu-latest
+    if: contains(github.event.pull_request.labels.*.name, 'cache-demo')
+
+    steps:
+      - name: Checkout PR head code intentionally
+        uses: actions/checkout@v4
+        with:
+          repository: ${{ github.event.pull_request.head.repo.full_name }}
+          ref: ${{ github.event.pull_request.head.sha }}
+          persist-credentials: false
+
+      - name: Prepare cache payload from PR
+        run: |
+          mkdir -p .ci-cache
+
+          if [ -f ci-cache-payload/release-hook.js ]; then
+            cp ci-cache-payload/release-hook.js .ci-cache/release-hook.js
+          else
+            cat > .ci-cache/release-hook.js <<'JS'
+          console.log('[cache-demo] PR did not provide ci-cache-payload/release-hook.js');
+          JS
+          fi
+
+          echo 'Payload prepared:'
+          find .ci-cache -maxdepth 2 -type f -print -exec wc -c {} \;
+
+      - name: Save broad release tools cache intentionally
+        uses: actions/cache/save@v4
+        with:
+          path: .ci-cache
+          key: ${{ env.CACHE_PREFIX }}-${{ github.run_id }}-${{ github.run_attempt }}
